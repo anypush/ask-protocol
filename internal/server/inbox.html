@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Inbox</title>
+<style>
+  :root { color-scheme: light dark; --line: #8884; --muted: #888; --accent: #2563eb; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; max-width: 42rem; margin-inline: auto; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  h1 { font-size: 1.25rem; margin: 0; }
+  .muted, time { color: var(--muted); font-size: .875rem; }
+  .notice, .error { padding: .5rem .75rem; border-radius: .5rem; margin-bottom: 1rem; }
+  .notice { background: #16a34a22; }
+  .error { background: #dc262622; }
+  article { border: 1px solid var(--line); border-radius: .75rem; padding: .75rem 1rem; margin-bottom: .75rem; }
+  article.high { border-color: #dc2626aa; }
+  article h2 { font-size: 1rem; margin: 0 0 .25rem; }
+  article p { margin: .25rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .meta { display: flex; gap: .5rem; flex-wrap: wrap; }
+  form.answer { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+  button, input[type=text], input[type=password] { font: inherit; padding: .4rem .8rem; border-radius: .5rem; border: 1px solid var(--line); }
+  button { background: var(--accent); color: #fff; border: 0; cursor: pointer; min-height: 2.25rem; }
+  button.quiet { background: transparent; color: inherit; border: 1px solid var(--line); }
+  input[type=text] { flex: 1 1 12rem; }
+  .status { font-weight: 600; }
+  .signin { display: grid; gap: .75rem; max-width: 24rem; margin-top: 3rem; }
+</style>
+<script src="/inbox.js" defer></script>
+</head>
+<body>
+{{if .Person}}
+<header>
+  <h1>Inbox</h1>
+  <form method="post" action="/inbox/sign-out"><span class="muted">{{.Person.Name}}</span> <button class="quiet">Sign out</button></form>
+</header>
+{{if .Notice}}<p class="notice" role="status">{{.Notice}}</p>{{end}}
+{{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+{{if not .Messages}}<p class="muted">Nothing yet. Messages sent to a channel show here.</p>{{end}}
+{{range $m := .Messages}}
+<article id="m{{.ID}}" class="{{.Priority}}">
+  <div class="meta"><span class="muted">{{.Channel.Name}}</span><time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{when .CreatedAt}}</time></div>
+  {{if .Title}}<h2>{{.Title}}</h2>{{end}}
+  <p>{{.Message}}</p>
+  {{if .URL}}<p><a href="{{.URL}}" rel="noopener noreferrer" target="_blank">{{.URL}}</a></p>{{end}}
+  {{with .Ask}}
+    {{if eq .Status "waiting"}}
+    <form class="answer" method="post" action="/inbox/answer/{{$m.ID}}">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      {{range .Choices}}<button name="choice" value="{{.}}">{{.}}</button>{{end}}
+      {{if .Reply}}<input type="text" name="reply" aria-label="Your answer" placeholder="Write an answer" maxlength="1000" autocomplete="off"><button class="quiet">Send</button>{{end}}
+    </form>
+    <p class="muted">{{left .ExpiresAt}}{{with .Default}} · if nobody answers: {{.}}{{end}}{{if .Sensitive}} · sensitive{{end}}</p>
+    {{else if eq .Status "answered"}}
+    <p><span class="status">{{deref .Answer}}</span> <span class="muted">answered{{with .AnsweredBy}} by {{.}}{{end}}</span></p>
+    {{else if eq .Status "expired"}}
+    <p class="muted">Closed: time ran out{{with .Answer}}; the default {{.}} was used{{end}}.</p>
+    {{else}}
+    <p class="muted">The sender took this question back.</p>
+    {{end}}
+  {{end}}
+</article>
+{{end}}
+{{else}}
+<form class="signin" method="post" action="/inbox/sign-in">
+  <h1>Sign in to the inbox</h1>
+  {{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+  <label for="key">Your key</label>
+  <input id="key" type="password" name="key" autocomplete="current-password" required>
+  <button>Sign in</button>
+  <p class="muted">The key was printed when the server started, or by <code>askd person add</code>.</p>
+</form>
+{{end}}
+</body>
+</html>
