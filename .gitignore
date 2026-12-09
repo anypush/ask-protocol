@@ -1,0 +1,5 @@
+/askd
+/askconform
+*.db
+*.db-shm
+*.db-wal
