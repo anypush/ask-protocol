@@ -26,7 +26,8 @@ This repository holds:
 
 [anypush](https://anypush.app) runs this protocol in production, with a phone app that shows the question as a
 notification with its choices as buttons. `askd` is for running it yourself: on a laptop, in a test, or on a server
-of your own, with a small web inbox as the place where questions are answered.
+of your own, with a small web inbox as the place where questions are answered. How anypush takes an ask from a
+script or an AI agent, with live examples: [anypush.app/ai-agent-approvals](https://anypush.app/ai-agent-approvals).
 
 ## Start in one minute
 
