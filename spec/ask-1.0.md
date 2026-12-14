@@ -450,7 +450,7 @@ ask without signing in, so that a button on a locked phone's notification can an
 ### 10.4 What the person sees
 
 A server SHOULD show the person the choices as buttons where the device allows (Android shows up to three on a
-notification) and SHOULD open the question in the client when there are more, or when the ask allows a reply. A
+notification; an iPhone shows a fixed pair such as Yes and No, or Approve and Deny) and SHOULD open the question in the client when there are more, or when the ask allows a reply. A
 sensitive ask SHOULD be shown in the client only, after the person unlocked the device and signed in.
 
 ## 11. Expiry
