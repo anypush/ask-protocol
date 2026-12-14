@@ -87,7 +87,6 @@ type runner struct {
 	token  string
 	client *http.Client
 	cb     *receiver
-	mu     sync.Mutex
 }
 
 // Run runs the checks.
