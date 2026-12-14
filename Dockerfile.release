@@ -1,0 +1,12 @@
+# The image goreleaser builds from the release's askd binaries. For a local build use Dockerfile.
+FROM gcr.io/distroless/static-debian12:nonroot
+ARG TARGETPLATFORM
+COPY ${TARGETPLATFORM}/askd /askd
+# The data directory belongs to nonroot (nonroot's own empty home), so a new named volume is writable for it.
+COPY --from=gcr.io/distroless/static-debian12:nonroot --chown=65532:65532 /home/nonroot /data
+VOLUME /data
+EXPOSE 8080
+ENV ASKD_DB=/data/askd.db ASKD_ADDR=:8080
+USER nonroot:nonroot
+ENTRYPOINT ["/askd"]
+CMD ["serve"]

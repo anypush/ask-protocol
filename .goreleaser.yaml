@@ -1,0 +1,78 @@
+version: 2
+project_name: ask-protocol
+
+before:
+  hooks:
+    - go mod tidy -diff
+
+builds:
+  - id: askd
+    binary: askd
+    main: ./cmd/askd
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X github.com/anypush/ask-protocol/internal/server.Version={{ .Version }}"]
+    goos: [linux, darwin, windows, freebsd]
+    goarch: [amd64, arm64, arm]
+    goarm: ["7"]
+    ignore:
+      - {goos: darwin, goarch: arm}
+      - {goos: windows, goarch: arm}
+      - {goos: freebsd, goarch: arm}
+  - id: askconform
+    binary: askconform
+    main: ./cmd/askconform
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    ldflags: ["-s -w"]
+    goos: [linux, darwin, windows, freebsd]
+    goarch: [amd64, arm64, arm]
+    goarm: ["7"]
+    ignore:
+      - {goos: darwin, goarch: arm}
+      - {goos: windows, goarch: arm}
+      - {goos: freebsd, goarch: arm}
+
+archives:
+  - id: askd
+    ids: [askd]
+    name_template: "askd_{{ .Version }}_{{ .Os }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}"
+    formats: [tar.gz]
+    format_overrides:
+      - {goos: windows, formats: [zip]}
+    files: [README.md, LICENSE]
+  - id: askconform
+    ids: [askconform]
+    name_template: "askconform_{{ .Version }}_{{ .Os }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}"
+    formats: [tar.gz]
+    format_overrides:
+      - {goos: windows, formats: [zip]}
+    files: [README.md, LICENSE]
+
+checksum:
+  name_template: checksums.txt
+
+dockers_v2:
+  - ids: [askd]
+    images: [ghcr.io/anypush/askd]
+    dockerfile: Dockerfile.release
+    tags: ["{{ .Version }}", "v{{ .Major }}.{{ .Minor }}", latest]
+    platforms: [linux/amd64, linux/arm64]
+    labels:
+      org.opencontainers.image.title: askd
+      org.opencontainers.image.description: The reference server of Ask 1.0, an open protocol for asking a person a question over HTTP
+      org.opencontainers.image.source: https://github.com/anypush/ask-protocol
+      org.opencontainers.image.licenses: MIT
+      org.opencontainers.image.version: "{{ .Version }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+
+changelog:
+  use: git
+  filters:
+    exclude: ["^docs:", "^test:"]
+
+release:
+  github: {owner: anypush, name: ask-protocol}
+  footer: |
+    Image: `ghcr.io/anypush/askd:{{ .Version }}`
+    Check any server with `askconform` (the second archive set): `ASK_CHANNEL=https://your.server/h/YOUR_CHANNEL_TOKEN askconform`

@@ -111,6 +111,18 @@ bearer token is the channel's token, so an agent's questions go to that channel:
   "headers": {"Authorization": "Bearer YOUR_CHANNEL_TOKEN"}}}}
 ```
 
+## Install
+
+Each release at [github.com/anypush/ask-protocol/releases](https://github.com/anypush/ask-protocol/releases) has
+`askd` and `askconform` for Linux, macOS, Windows and FreeBSD, with checksums and build provenance, and `askd` is an
+image for amd64 and arm64:
+
+```sh
+docker run -p 8080:8080 -v askd:/data ghcr.io/anypush/askd
+```
+
+Or build from source: `go install github.com/anypush/ask-protocol/cmd/askd@latest`.
+
 ## Running askd
 
 ```
